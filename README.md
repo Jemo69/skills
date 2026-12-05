@@ -40,7 +40,7 @@ git clone https://github.com/Jemo69/skills.git ~/skills
 | `statechart` | Checks a TLA+ model of state transitions and draws it as a Mermaid statechart with shortest bug paths. | "/statechart", "show this bug as a path through states" |
 | `swarm-review` | Swarms independent reviewers to 10/10 with a one-stop score log + PR-body table. | "review", "second opinion", "swarm this" |
 | `writer` | Writes in the builder voice: pragmatic, in-the-trenches technical prose. | "write an article / teardown / manual" |
-| `writing-great-skills` | Reference for writing predictable skills: vocabulary and principles. | writing or editing a skill |
+| `writing-for-agents` | Reference for writing documents agents consume: skills, `AGENTS.md`, `CLAUDE.md`, pointer docs. | creating or editing skills, AGENTS.md, CLAUDE.md |
 
 ## How they connect
 
