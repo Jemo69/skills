@@ -1,5 +1,5 @@
 ---
-name: slop-plans 
+name: slop-plan
 description: Use the plan CLI to create, manage, and publish HTML plans. Use when the user says "create a plan", "list plans", "publish a plan" "publish a html file ", "manage plans", or asks about plan CLI commands.
 ---
 

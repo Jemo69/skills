@@ -1,0 +1,20 @@
+{
+  "name": "skills",
+  "version": "0.1.0",
+  "description": "Global agent skills for engineering work: writing code with restraint, grilling a plan, hunting real bugs, diagnosing hard ones, proving changes, and taking them to a merged PR.",
+  "author": {
+    "name": "Jemo",
+    "url": "https://github.com/Jemo69"
+  },
+  "homepage": "https://github.com/Jemo69/skills",
+  "repository": "https://github.com/Jemo69/skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "code-review",
+    "diagnose",
+    "pr",
+    "tdd",
+    "unslop"
+  ]
+}

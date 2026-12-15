@@ -1,6 +1,6 @@
 ---
 name: opencode-cli
-description: Copy-paste recipes for driving OpenCode programmatically from the command line — run, serve/attach, session, models, auth, mcp, agent, stats, export/import, plugin, web/acp, global flags, and env vars. Use when scripting OpenCode in CI/pipelines, automating a one-shot prompt, running a headless backend, or the user names a CLI subcommand (run, serve, session, mcp, agent, stats, export, import, plugin, upgrade, uninstall).
+description: "Copy-paste recipes for driving OpenCode from the command line: run, serve, attach, session, models, auth, mcp, agent, stats, export, import, plugin, web, acp. Use when scripting OpenCode in CI or the user names one of its subcommands."
 license: MIT
 compatibility: opencode
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: dogfood
-description: "Dogfood any app like the operator who depends on it - observe real behavior, harsh-score every surface, hunt the bug class, fix, verify, report. Use when user says dogfood, harsh review, 10/10 loop, fidelity audit, prove it, verify, show evidence, does it work, scroll feels fragile, look more like original, get to par, audit like replacement, or before claiming any fix done, filing a PR, or babysitting."
+description: "Dogfood any app like the operator who depends on it: observe real behavior, harsh-score every surface, hunt the bug class, fix, verify, report. Use when the user says dogfood, harsh review, 10/10 loop, fidelity audit, prove it, show evidence, or right before filing a PR."
 ---
 
 # Dogfood
@@ -14,7 +14,7 @@ Single-thread only. No sibling agents. If you need a second model, stop and call
 - **Check before edit.** Name the narrowest real check first (one test file, `typecheck`, build, `boaz screenshot`, `mishpat run`). Run it once for a baseline.
 - **Toolchain:** `uv run` for Python (never raw `python`/`pip`), `bun`/`bunx` for JS (never `npm`/`npx`), `jj status` / `jj log` for VCS (never `git` commands).
 - **No mockups.** Windows `C:\Users\...` reads via `/mnt/c/...`. Screenshots must be fresh captures of the current build, never substitutes. If the file is missing, stop and ask for re-upload.
-- **Two channels.** Every claim needs code-side proof (test/typecheck/log) AND user-side proof (screenshot, recording, CLI stdout, exit code). When they disagree, believe the user-facing one and file the gap.
+- **Two channels, visual-first.** Every claim needs code-side proof (test/typecheck/log) AND user-side proof (fresh screenshot, screen recording, CLI stdout, exit code). For any UI or user-visible surface, user-side proof MUST include fresh before/after screenshots (same build, same window size) AND a screen recording uploaded via `slop-media` and linked in the report — a scores table without image/video links is rejected as incomplete. When they disagree, believe the user-facing one and file the gap.
 - **Cap:** max 5 verify rounds per fix. On the 5th failure, stop and name the shared assumption + next probe — never a 6th variation.
 
 ## STRICT GATE — 10/10 or stop
@@ -97,10 +97,10 @@ GATE (10/10 required to advance): the gap list sits next to the score, not burie
 
 Do not finish without all of these, in this order. Missing item equals failed run.
 
-1. Scores table per surface, worst deviation plus evidence link or path for each deduction.
+1. Scores table per surface, worst deviation plus evidence link or path for each deduction (image/video links required for any UI surface — rows without them fail the gate).
 2. Bug class in one sentence plus every sibling site found.
 3. Test counts before and after (for example `cargo test 120+213 green`, `npm test 17/17`), plus fresh live proof that the fix holds.
-4. Slop-media video line pasted verbatim when UI changed, or `no UI change` when logic only.
+4. Slop-media video line pasted verbatim when UI changed (mandatory for any UI/user-visible change — no video = failed run), or `no UI change` when logic only.
 5. Gap list of honestly unmet reference behaviors.
 6. Commits and PR number with branch name.
 

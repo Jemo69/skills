@@ -4,3 +4,5 @@ node_modules/
 sessions/
 *.backup-*
 .opencode/
+__pycache__/
+*.pyc

@@ -119,3 +119,11 @@ question.
 
 Final message: PR link, ready-gate state, your proof, and each decision you
 made for the user. Start with the question if one is blocking.
+
+End the message with the PR on its own line, so it can be found without reading
+the rest:
+
+    PR: <full pull request URL> (state: OPEN, not merged)
+
+If you stopped before a PR exists, write `PR: none — <one-line reason>` instead.
+Never end the run without that line.
