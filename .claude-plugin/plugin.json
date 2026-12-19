@@ -28,6 +28,7 @@
     "./reflect",
     "./slop-media",
     "./slop-plan",
+    "./sol-loop",
     "./stage-it",
     "./statechart",
     "./swarm-review",
