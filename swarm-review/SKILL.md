@@ -27,22 +27,22 @@ Done when: goal sentence, file list, and green check output are all stated. Red 
 Route the jury through the delegation native to where you are running — do not name specific models or versions:
 
 - **In herdr:** spawn sibling reviewer agents (`herdr agent start <name> --kind <kind>`, then `herdr agent prompt <name> "<brief>"`; see `herdr` skill). **A kind is a CLI, not a model** — two panes of the same kind can be the same model, so kinds alone are not diversity. Seat by the family rules in 2b, and if the runner cannot select a model per pane, say so instead of claiming a jury. Herdr agents are peers — nothing reports back on its own, so the brief names a return address (your agent name) and orders each juror to deliver its verdict + findings by prompting you directly (`herdr agent prompt <author-name> "<verdict + findings>"`). A juror is done when its opinion lands in your thread — no files, no polling.
-- **In T3 Code:** use the native MCP delegation tools — call `orchestrator_capabilities` once per thread, then one `delegate_task` per role below (brief, findings, objections). Every re-check is a new `delegate_task`; follow a running delegate's `next`, never poll; `task_cancel` anything you replace.
+- **In T3 Code:** use the native MCP delegation tools — call `orchestrator_capabilities` once per thread, then one `delegate_task` per juror (brief, findings, objections). Every re-check is a new `delegate_task`; follow a running delegate's `next`, never poll; `task_cancel` anything you replace.
 - **Every juror runs unrestricted.** Launch jurors with permissions bypassed — `--dangerously-skip-permissions` (Claude Code), `approval_policy = "never"` + `sandbox_mode = "danger-full-access"` (Codex), all `permission` entries `allow` (opencode), flags passed through `herdr agent start ... -- <flags>`. A juror that stops to ask for approval has failed the round: replace it, do not wait.
-- **Otherwise (not in herdr or T3 Code — e.g. in opencode):** spawn reviewer subagents, one per roster family, picking that family's current model (see `opencode-cli` skill: `opencode agent create --mode subagent --model ...` / `opencode run`), one subagent per role below.
+- **Otherwise (not in herdr or T3 Code — e.g. in opencode):** spawn reviewer subagents, one per roster family, picking that family's current model (see `opencode-cli` skill: `opencode agent create --mode subagent --model ...` / `opencode run`), one subagent per juror.
 - **No supported runner: stop and report.** Sequential same-model runs are not a jury — say which runner is missing instead of faking agreement.
 
-Pick the jury by task type — the classes are defined in 2b:
+Pick the jury by task type:
 
-- **Code / backend change:** `reasoner` + `generalist`. Add `security` when the diff touches auth, config, email, URLs or file handling. Add `simplifier` when the change adds more than it removes.
-- **UI / visual change:** seat **every class** — `reasoner`, `security`, `generalist`, `simplifier`, `pragmatist` — five seats, five different families from the seven-family roster. A UI diff breaks logic, trust boundaries, simplification and feel in the same change, so there is no two-juror version of a UI review.
-- **Anything where a class has no distinct family left, or its family is unreachable:** say which class you dropped, in the report, before review starts. Dropping a seat is allowed; substituting a model outside the roster is not.
+- **Code / backend change:** at least two jurors from two different families. Add more when the diff touches auth, config, email, URLs or file handling, or when the change adds more than it removes.
+- **UI / visual change:** seat **five jurors from five different families** of the seven-family roster. A UI diff breaks logic, trust boundaries, simplification and feel in the same change, so there is no two-juror version of a UI review.
+- **Anything where a family is unreachable:** say which seat you dropped, in the report, before review starts. Dropping a seat is allowed; substituting a model outside the roster is not.
 
 Jurors review with their eyes, not just the diff. Each UI juror opens a `dogfood` session (steps 1-2: fresh build, `boaz` screenshot for desktop / `mishpat` screenshot for web) and scores surfaces from pixels. A UI verdict without fresh captures is not a verdict — no screenshots, no APPROVE.
 
-Done when: the task type is named, the delegation route + juror roles are named before any review starts.
+Done when: the task type is named, the delegation route + jurors are named before any review starts.
 
-### 2b - Jury families and classes (families live here, model IDs never do)
+### 2b - Jury families (families live here, model IDs never do)
 
 **Families** — these seven lines are the roster, and the roster is closed: a juror comes from this list or does not sit. Never write a version or a full model ID in this file.
 
@@ -50,23 +50,11 @@ Done when: the task type is named, the delegation route + juror roles are named 
 - **hy4 line** — strong blocker coverage at high precision; its flash variant is second on the bench by gate
 - **deepseek line** — highest recall on the bench; surfaces the most real defects and accepts the extra noise that buys
 - **gemini line** — long-context reader; strong on breadth, weak on citation discipline (verify any file:line it gives you)
-- **muse line** — strong generalist, keeps verdict format, slow and token-hungry
+- **muse line** — strong all-rounder, keeps verdict format, slow and token-hungry
 - **mimo line** — highest practical findings per 1,000 lines reviewed; near-zero theoretical noise
 - **gpt line** — highest citation validity; precise but narrow unless given a large diff
 
 A family is not a vendor and not a version. `subq`, `hy4`, `deepseek`, `gemini`, `muse`, `mimo`, `gpt` are all the identification this file carries. The roster comes from the review bench results in `~/harness-sessions/review-benchmark/recalc.json`; recheck that file before changing which families are on it.
-
-**Classes — what a juror must be able to do:**
-
-| class | judges | seat it when |
-|---|---|---|
-| `reasoner` | deep multi-step logic, cross-file invariants | correctness-heavy change |
-| `security` | trust boundaries: auth, injection, secrets, SSRF, uploads, user-controlled fetches | diff touches auth, config, email, URLs, file handling |
-| `generalist` | balanced and cheap at volume | always |
-| `simplifier` | prefers deletion; flags dead, duplicated, speculative code | after any large addition |
-| `pragmatist` | ignores theoretical exploits; judges user-visible breakage | UI/UX-shaped change |
-
-**UI and visual changes: seat every class at once.** A UI diff can break logic, trust boundaries, simplification and feel in the same change, so do not trim the jury to "visual fidelity + interaction." Seat `reasoner`, `security`, `generalist`, `simplifier`, `pragmatist` — five seats, five different families — and give each the same fresh captures. Fewer seats only when a family is unreachable and no roster family is left to reseat; say which class you dropped.
 
 **Discovery — read what the runner reports, never invent an ID.** Discovery only translates a family into that family's current model id for this run; it never widens the roster:
 
@@ -78,9 +66,9 @@ A family is not a vendor and not a version. `subq`, `hy4`, `deepseek`, `gemini`,
 **Seating rules:**
 
 1. **One family per seat.** Two seats from the same family is one juror wearing two hats.
-2. **Seat only the seven listed families.** The roster is the complete set of models a review may call: `subq`, `hy4`, `deepseek`, `gemini`, `muse`, `mimo`, `gpt`. A model outside it never reviews, even when the runner offers it. When a family is unreachable in this run, drop that seat and name the class you lost; do not substitute another model for it.
-3. **Match class to risk** (table above). For UI, seat all five classes, drawing from the roster and reseating from the two families left over when a seat collapses.
-4. **Prefer a family that has actually reviewed well before.** Keep a two-line note in the PR body or score log naming which family filled which class and what it caught. If a family keeps producing theoretical findings instead of reachable bugs, drop it from that round's seating — that judgement belongs in your log, not in a scoring formula.
+2. **Seat only the seven listed families.** The roster is the complete set of models a review may call: `subq`, `hy4`, `deepseek`, `gemini`, `muse`, `mimo`, `gpt`. A model outside it never reviews, even when the runner offers it. When a family is unreachable in this run, drop that seat and name the seat you lost; do not substitute another model for it.
+3. **Match coverage to the task type.** Seat the number of families step 2 calls for, drawing from the roster and reseating from the families left over when a seat collapses.
+4. **Prefer a family that has actually reviewed well before.** Keep a two-line note in the PR body or score log naming which family sat which seat and what it caught. If a family keeps producing theoretical findings instead of reachable bugs, drop it from that round's seating — that judgement belongs in your log, not in a scoring formula.
 5. **Probe only when a family is unknown.** If you have never reviewed with a family, give it a small known-bad diff with a handful of planted defects and one clean file, and see whether it finds the defects without flagging the clean file. That is the whole test. No fixtures directory, no scoring machinery.
 6. **Never seat the author of the diff.**
 
@@ -88,9 +76,9 @@ A family is not a vendor and not a version. `subq`, `hy4`, `deepseek`, `gemini`,
 
 - Drop findings caught by a **majority of seats**; consensus carries no identity signal.
 - Compare the **residuals**. Collapse two seats only if residual overlap is >50% **and** their raw output reads near-identically. Either signal alone is not enough.
-- On collapse: keep one seat and reseat a roster family not already seated; when every remaining family is taken, drop the seat and note the lost class in the report.
+- On collapse: keep one seat and reseat a roster family not already seated; when every remaining family is taken, drop the seat and note the lost seat in the report.
 
-**Record the round** in the score log the skill already keeps: `round, class, family, practical, obscure, verdict, score`. Family, never model ID — an alias must not reset a family's history.
+**Record the round** in the score log the skill already keeps: `round, family, practical, obscure, verdict, score`. Family, never model ID — an alias must not reset a family's history.
 
 **Why this exists (99 recorded swarms):** 93 were the same model repeated — 15 of `x+x`, 10 of `x+x+x`, 7 of `x+x`. Repetition produced 14.45 practical findings per 100k tokens but repeated the same blind spot; the six genuinely mixed swarms produced **zero** theoretical findings. Coverage comes from families, not juror count.
 
@@ -113,7 +101,7 @@ open shoulds is CHANGES, not APPROVE.
 
 Launch all jurors in parallel through the native calls from step 2 (each with its own context, tag, or session). Reap as results land: in T3 follow each delegate's `next`; in herdr each juror's prompted verdict arrives in your thread — log the score row at once. Streaming fix is allowed mid-round ONLY on files no still-running juror holds — never edit under an active review of the same checkout. A timeout or error is never approval.
 
-Done when: every juror returned verdict + score + findings, or its failure is recorded as non-approval. Author appends one row per juror to the one-stop score log: `| round | juror/role | verdict | score | blockers | shoulds | top finding |`.
+Done when: every juror returned verdict + score + findings, or its failure is recorded as non-approval. Author appends one row per juror to the one-stop score log: `| round | juror | verdict | score | blockers | shoulds | top finding |`.
 
 ### 4 - Fix loop (until 10/10)
 
@@ -143,10 +131,10 @@ Hand the author a paste-ready PR body block (PR descriptions carry no attributio
 
 | Round | Juror | Verdict | Score | Blockers closed |
 |---|---|---|---|---|
-| 1 | reasoner (muse) | CHANGES | 7/10 | 2/4 |
-| 1 | generalist (deepseek) | APPROVE | 9/10 | 0/1 |
-| 2 | reasoner (muse) | APPROVE | 10/10 | 4/4 |
-| 2 | generalist (deepseek) | APPROVE | 10/10 | 1/1 |
+| 1 | muse | CHANGES | 7/10 | 2/4 |
+| 1 | deepseek | APPROVE | 9/10 | 0/1 |
+| 2 | muse | APPROVE | 10/10 | 4/4 |
+| 2 | deepseek | APPROVE | 10/10 | 1/1 |
 
 ## Dogfood
 
