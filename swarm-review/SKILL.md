@@ -5,7 +5,7 @@ description: Swarm independent reviewers on a change until it scores 10/10 with 
 
 # Swarm-review
 
-One reviewer is a sample. Two or three cheap reviewers cost less than one bad merge. Fuses a review loop (author vs fresh reviewer, until 10/10) with jury-style multi-model agreement reached through native delegation (opencode, herdr, or T3 Code — never hardcoded model names, they rot), fixed up under the step-4 fix loop, and closed by a `dogfood` gate that proves the change live.
+One reviewer is a sample. Two or three cheap reviewers cost less than one bad merge. Fuses a review loop (author vs fresh reviewer, until 10/10) with jury-style multi-model agreement reached through native delegation (opencode, herdr, agy, or T3 Code — never hardcoded model names, they rot), fixed up under the step-4 fix loop, and closed by a `dogfood` gate that proves the change live.
 
 ## Rules
 
@@ -26,10 +26,10 @@ Done when: goal sentence, file list, and green check output are all stated. Red 
 
 Route the jury through the delegation native to where you are running — do not name specific models or versions:
 
-- **In herdr:** spawn sibling reviewer agents (`herdr agent start <name> --kind <kind>`, then `herdr agent prompt <name> "<brief>"`; see `herdr` skill). **A kind is a CLI, not a model** — two panes of the same kind can be the same model, so kinds alone are not diversity. Seat by the family rules in 2b, and if the runner cannot select a model per pane, say so instead of claiming a jury. Herdr agents are peers — nothing reports back on its own, so the brief names a return address (your agent name) and orders each juror to deliver its verdict + findings by prompting you directly (`herdr agent prompt <author-name> "<verdict + findings>"`). A juror is done when its opinion lands in your thread — no files, no polling.
+- **In herdr:** spawn sibling reviewer agents (`herdr agent start <name> --kind <kind>`, then `herdr agent prompt <name> "<brief>"`; see `herdr` skill). **A kind is a CLI, not a model** — two panes of the same kind can be the same model, so kinds alone are not diversity. Seat by the family rules in 2b, and if the runner cannot select a model per pane, say so instead of claiming a jury. For the `gemini` family, use `--kind agy` with `--model <id from agy models>` (a Gemini model) plus `--dangerously-skip-permissions` passed after `--`. Herdr agents are peers — nothing reports back on its own, so the brief names a return address (your agent name) and orders each juror to deliver its verdict + findings by prompting you directly (`herdr agent prompt <author-name> "<verdict + findings>"`). A juror is done when its opinion lands in your thread — no files, no polling.
 - **In T3 Code:** use the native MCP delegation tools — call `orchestrator_capabilities` once per thread, then one `delegate_task` per juror (brief, findings, objections). Every re-check is a new `delegate_task`; follow a running delegate's `next`, never poll; `task_cancel` anything you replace.
-- **Every juror runs unrestricted.** Launch jurors with permissions bypassed — `--dangerously-skip-permissions` (Claude Code), `approval_policy = "never"` + `sandbox_mode = "danger-full-access"` (Codex), all `permission` entries `allow` (opencode), flags passed through `herdr agent start ... -- <flags>`. A juror that stops to ask for approval has failed the round: replace it, do not wait.
-- **Otherwise (not in herdr or T3 Code — e.g. in opencode):** spawn reviewer subagents, one per roster family, picking that family's current model (see `opencode-cli` skill: `opencode agent create --mode subagent --model ...` / `opencode run`), one subagent per juror.
+- **Every juror runs unrestricted.** Launch jurors with permissions bypassed — `--dangerously-skip-permissions` (Claude Code, agy), `approval_policy = "never"` + `sandbox_mode = "danger-full-access"` (Codex), all `permission` entries `allow` (opencode), flags passed through `herdr agent start ... -- <flags>`. A juror that stops to ask for approval has failed the round: replace it, do not wait.
+- **Otherwise (not in herdr or T3 Code — e.g. in opencode):** spawn reviewer subagents, one per roster family, picking that family's current model (see `opencode-cli` skill: `opencode agent create --mode subagent --model ...` / `opencode run`), one subagent per juror. For a direct `agy` juror, run `agy -p "<brief>" --model <gemini id from agy models> --dangerously-skip-permissions` — always pick the Gemini model from `agy models`, never a hardcoded ID.
 - **No supported runner: stop and report.** Sequential same-model runs are not a jury — say which runner is missing instead of faking agreement.
 
 Pick the jury by task type:
@@ -61,6 +61,7 @@ A family is not a vendor and not a version. `subq`, `hy4`, `deepseek`, `gemini`,
 - opencode: `opencode models --verbose`
 - pi: `cat ~/.pi/agent/models-store.json`
 - herdr: `herdr agent list` — **a kind is a CLI, not a model**; two panes of one kind can be the same model, so kinds alone are not diversity
+- agy: `agy models` — Gemini models; seat the `gemini` family with `--model <id from agy models>` plus `--dangerously-skip-permissions`
 - T3 Code: `orchestrator_capabilities`
 
 **Seating rules:**
